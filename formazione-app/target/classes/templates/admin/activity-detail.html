@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head th:replace="~{fragments/layout :: head('Dettaglio Attività')}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+        
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <a th:href="@{/formazione/activities}" class="btn btn-sm mb-2">← Torna alla lista</a>
+                    <h1 class="page-title" th:text="${activity.nome}">Nome Attività</h1>
+                </div>
+                <div class="page-actions">
+                    <a th:href="@{/formazione/activities/{id}/edit(id=${activity.id})}" class="btn btn-primary">
+                        ✏️ Modifica
+                    </a>
+                </div>
+            </div>
+            
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            
+            <!-- Activity Header -->
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+                        <div>
+                            <span class="badge mb-2"
+                                  th:classappend="${activity.stato == 'ATTIVA'} ? 'badge-success' : (${activity.stato == 'PIANIFICATA'} ? 'badge-primary' : 'badge-secondary')"
+                                  th:text="${activity.stato}">STATO</span>
+                            <p th:if="${activity.descrizione}" th:text="${activity.descrizione}" style="max-width: 600px;">Descrizione</p>
+                        </div>
+                        <div class="stats-grid" style="margin: 0; gap: 1rem;">
+                            <div class="stat-card" style="min-width: 120px; padding: 1rem;">
+                                <div class="stat-value" th:text="${activity.numeroPartecipanti}">0</div>
+                                <div class="stat-label">Partecipanti</div>
+                            </div>
+                            <div th:if="${activity.maxPartecipanti}" class="stat-card" style="min-width: 120px; padding: 1rem;">
+                                <div class="stat-value" th:text="${activity.maxPartecipanti}">0</div>
+                                <div class="stat-label">Max Posti</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="detail-grid">
+                <!-- Info Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📋 Dettagli</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label">Data Inizio</div>
+                                <div class="info-value" th:text="${activity.dataInizio != null ? #temporals.format(activity.dataInizio, 'dd MMMM yyyy') : 'Non specificata'}">Data</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Data Fine</div>
+                                <div class="info-value" th:text="${activity.dataFine != null ? #temporals.format(activity.dataFine, 'dd MMMM yyyy') : 'Non specificata'}">Data</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Luogo</div>
+                                <div class="info-value" th:text="${activity.luogo ?: 'Non specificato'}">Luogo</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Posti Disponibili</div>
+                                <div class="info-value">
+                                    <span th:if="${activity.maxPartecipanti}" 
+                                          th:text="${activity.maxPartecipanti - activity.numeroPartecipanti}">N</span>
+                                    <span th:unless="${activity.maxPartecipanti}">Illimitati</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Participants Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">👥 Partecipanti</h3>
+                        <span class="badge badge-primary" th:text="${#lists.size(participants)}">0</span>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${#lists.isEmpty(participants)}" class="empty-state" style="padding: 2rem;">
+                            <p class="text-muted">Nessun partecipante iscritto</p>
+                        </div>
+                        <div th:unless="${#lists.isEmpty(participants)}" class="activity-list">
+                            <div th:each="user : ${participants}" class="activity-item">
+                                <div class="user-avatar" style="width: 32px; height: 32px; font-size: 0.75rem;"
+                                     th:text="${user.nome.substring(0,1) + user.cognome.substring(0,1)}">AB</div>
+                                <div class="activity-content">
+                                    <div class="activity-name" th:text="${user.nomeCompleto}">Nome</div>
+                                    <div class="activity-date" th:text="${user.email}">email</div>
+                                </div>
+                                <form th:action="@{/formazione/activities/{activityId}/participants/{userId}/remove(activityId=${activity.id}, userId=${user.id})}" method="post">
+                                    <button type="submit" class="btn btn-sm" title="Rimuovi">❌</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Add Participant -->
+                    <div class="card-footer" th:if="${!#lists.isEmpty(availableUsers)}">
+                        <form style="display: flex; gap: 0.5rem;">
+                            <select class="form-input form-select" id="userSelect" style="flex: 1;" required>
+                                <option value="">Seleziona utente...</option>
+                                <option th:each="user : ${availableUsers}" 
+                                        th:value="${user.id}" 
+                                        th:text="${user.nomeCompleto + ' (' + user.email + ')'}">Utente</option>
+                            </select>
+                            <button type="button" class="btn btn-success" onclick="addParticipant()">
+                                ➕ Aggiungi
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Danger Zone -->
+            <div class="card mt-3" style="border-color: rgba(239, 68, 68, 0.3);">
+                <div class="card-header" style="border-color: rgba(239, 68, 68, 0.3);">
+                    <h3 class="card-title text-danger">⚠️ Zona Pericolosa</h3>
+                </div>
+                <div class="card-body" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <p style="margin: 0; color: var(--text-primary);">Elimina questa attività</p>
+                        <p class="text-muted" style="font-size: 0.85rem; margin: 0;">Questa azione è irreversibile</p>
+                    </div>
+                    <form th:action="@{/formazione/activities/{id}/delete(id=${activity.id})}" method="post"
+                          onsubmit="return confirm('Sei sicuro di voler eliminare questa attività?');">
+                        <button type="submit" class="btn btn-danger">🗑️ Elimina Attività</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script th:inline="javascript">
+        function addParticipant() {
+            const userId = document.getElementById('userSelect').value;
+            if (userId) {
+                const activityId = [[${activity.id}]];
+                window.location.href = `/formazione/activities/${activityId}/participants/${userId}/add`;
+            }
+        }
+    </script>
+</body>
+</html>

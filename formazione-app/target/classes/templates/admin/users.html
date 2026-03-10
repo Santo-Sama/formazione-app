@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head th:replace="~{fragments/layout :: head('Gestione Utenti')}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+        
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">👥 Gestione Utenti</h1>
+                    <p class="page-subtitle">Gestisci le anagrafiche degli utenti del sistema</p>
+                </div>
+                <div class="page-actions">
+                    <a th:href="@{/admin/users/new}" class="btn btn-primary">
+                        <span>➕</span> Nuovo Utente
+                    </a>
+                </div>
+            </div>
+            
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            
+            <div class="search-bar">
+                <form th:action="@{/admin/users}" method="get" class="search-input-wrapper">
+                    <input type="text" name="search" class="form-input" 
+                           placeholder="Cerca utenti..." th:value="${search}">
+                </form>
+                <div class="filter-group">
+                    <a th:href="@{/admin/users}" class="btn"
+                       th:classappend="${selectedRuolo == null && search == null} ? 'btn-primary'">Tutti</a>
+                    <th:block th:each="role : ${roles}">
+                        <a th:href="@{/admin/users(ruolo=${role.nome})}" class="btn"
+                           th:classappend="${selectedRuolo == role.nome} ? 'btn-primary'"
+                           th:text="${role.nome}">RUOLO</a>
+                    </th:block>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-body" style="padding: 0;">
+                    <div th:if="${#lists.isEmpty(users)}" class="empty-state">
+                        <div class="empty-state-icon">👤</div>
+                        <h3>Nessun utente trovato</h3>
+                        <p>Modifica i filtri o crea un nuovo utente</p>
+                        <a th:href="@{/admin/users/new}" class="btn btn-primary">Crea Utente</a>
+                    </div>
+                    
+                    <div th:unless="${#lists.isEmpty(users)}" class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Utente</th>
+                                    <th>Email</th>
+                                    <th>Ruolo</th>
+                                    <th>Posizione</th>
+                                    <th>Stato</th>
+                                    <th>Attività</th>
+                                    <th style="text-align: right;">Azioni</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="user : ${users}">
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                            <div class="user-avatar" style="width: 36px; height: 36px; font-size: 0.8rem;"
+                                                 th:text="${user.nome.substring(0,1) + user.cognome.substring(0,1)}">AB</div>
+                                            <div>
+                                                <div style="font-weight: 500; color: var(--text-primary);" 
+                                                     th:text="${user.nomeCompleto}">Nome Cognome</div>
+                                                <div style="font-size: 0.8rem; color: var(--text-muted);" 
+                                                     th:text="'@' + ${user.username}">@username</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td th:text="${user.email}">email@example.com</td>
+                                    <td>
+                                        <span class="badge" 
+                                              th:classappend="${user.ruolo.nome == 'ADMIN'} ? 'badge-danger' : (${user.ruolo.nome == 'FORMATORE'} ? 'badge-purple' : 'badge-secondary')"
+                                              th:text="${user.ruolo != null ? user.ruolo.nome : 'N/A'}">RUOLO</span>
+                                    </td>
+                                    <td>
+                                        <span th:text="${user.posizioneLavorativa ?: '-'}" style="color: var(--text-secondary);">Posizione</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge" th:classappend="${user.attivo} ? 'badge-success' : 'badge-danger'"
+                                              th:text="${user.attivo} ? 'Attivo' : 'Inattivo'">Stato</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-primary" th:text="${user.numeroAttivita}">0</span>
+                                    </td>
+                                    <td style="text-align: right;">
+                                        <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                                            <a th:href="@{/admin/users/{id}(id=${user.id})}" class="btn btn-sm" title="Dettagli">👁️</a>
+                                            <a th:href="@{/admin/users/{id}/edit(id=${user.id})}" class="btn btn-sm" title="Modifica">✏️</a>
+                                            <form th:action="@{/admin/users/{id}/toggle-status(id=${user.id})}" method="post" style="display: inline;">
+                                                <button type="submit" class="btn btn-sm" 
+                                                        th:title="${user.attivo} ? 'Disattiva' : 'Attiva'"
+                                                        th:text="${user.attivo} ? '🔒' : '🔓'">🔒</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

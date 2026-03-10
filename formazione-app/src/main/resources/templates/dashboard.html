@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="it">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Page Header -->
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Dashboard</h1>
+                    <p class="page-subtitle">Benvenuto, <span th:text="${currentUser.nome}">Nome</span>! Ecco una panoramica del sistema.</p>
+                </div>
+                <div class="page-actions" sec:authorize="hasRole('ADMIN')">
+                    <a th:href="@{/admin/users/new}" class="btn btn-primary">
+                        <span>➕</span>
+                        Nuovo Utente
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card" style="--stat-color: var(--accent-primary);">
+                    <div class="stat-icon blue">👥</div>
+                    <div class="stat-value" th:text="${totalUsers}">0</div>
+                    <div class="stat-label">Utenti Totali</div>
+                </div>
+                
+                <div class="stat-card" style="--stat-color: var(--accent-success);">
+                    <div class="stat-icon green">✅</div>
+                    <div class="stat-value" th:text="${activeActivities}">0</div>
+                    <div class="stat-label">Attività in Corso</div>
+                </div>
+                
+                <div class="stat-card" style="--stat-color: var(--accent-warning);">
+                    <div class="stat-icon orange">📅</div>
+                    <div class="stat-value" th:text="${plannedActivities}">0</div>
+                    <div class="stat-label">Attività Pianificate</div>
+                </div>
+                
+                <div class="stat-card" style="--stat-color: var(--accent-purple);">
+                    <div class="stat-icon purple">🎯</div>
+                    <div class="stat-value" th:text="${completedActivities}">0</div>
+                    <div class="stat-label">Completate</div>
+                </div>
+            </div>
+            
+            <!-- Content Grid -->
+            <div class="detail-grid">
+                <!-- Recent Activities -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📚 Attività in Corso</h3>
+                        <a th:href="@{/formazione/activities}" class="btn btn-sm" sec:authorize="hasAnyRole('ADMIN', 'FORMATORE')">
+                            Vedi tutte
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${#lists.isEmpty(recentActivities)}" class="empty-state" style="padding: 2rem;">
+                            <div class="empty-state-icon">📭</div>
+                            <p>Nessuna attività in corso</p>
+                        </div>
+                        <div th:unless="${#lists.isEmpty(recentActivities)}" class="activity-list">
+                            <div th:each="activity : ${recentActivities}" class="activity-item">
+                                <div class="activity-dot active"></div>
+                                <div class="activity-content">
+                                    <div class="activity-name" th:text="${activity.nome}">Nome Attività</div>
+                                    <div class="activity-date">
+                                        <span th:text="${activity.luogo}">Luogo</span> • 
+                                        <span th:text="${#temporals.format(activity.dataInizio, 'dd/MM/yyyy')}">Data</span>
+                                    </div>
+                                </div>
+                                <span class="badge badge-success">Attiva</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Upcoming Activities -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">🗓️ Prossime Attività</h3>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${#lists.isEmpty(upcomingActivities)}" class="empty-state" style="padding: 2rem;">
+                            <div class="empty-state-icon">📅</div>
+                            <p>Nessuna attività pianificata</p>
+                        </div>
+                        <div th:unless="${#lists.isEmpty(upcomingActivities)}" class="activity-list">
+                            <div th:each="activity : ${upcomingActivities}" class="activity-item">
+                                <div class="activity-dot planned"></div>
+                                <div class="activity-content">
+                                    <div class="activity-name" th:text="${activity.nome}">Nome Attività</div>
+                                    <div class="activity-date">
+                                        Inizio: <span th:text="${#temporals.format(activity.dataInizio, 'dd/MM/yyyy')}">Data</span>
+                                    </div>
+                                </div>
+                                <span class="badge badge-primary">Pianificata</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- User Stats for Admin -->
+            <div class="card mt-3" sec:authorize="hasRole('ADMIN')">
+                <div class="card-header">
+                    <h3 class="card-title">📈 Distribuzione Utenti per Ruolo</h3>
+                </div>
+                <div class="card-body">
+                    <div class="stats-grid" style="margin-bottom: 0;">
+                        <div class="stat-card">
+                            <div class="stat-value" th:text="${adminCount}">0</div>
+                            <div class="stat-label">Amministratori</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" th:text="${formatoreCount}">0</div>
+                            <div class="stat-label">Formatori</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" th:text="${utenteCount}">0</div>
+                            <div class="stat-label">Utenti Standard</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

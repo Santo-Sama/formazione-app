@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head th:replace="~{fragments/layout :: head(${isNew} ? 'Nuova Attività' : 'Modifica Attività')}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+        
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title" th:text="${isNew} ? '➕ Nuova Attività' : '✏️ Modifica Attività'">Attività</h1>
+                    <p class="page-subtitle" th:text="${isNew} ? 'Crea una nuova attività formativa' : 'Modifica i dettagli dell\'attività'">Sottotitolo</p>
+                </div>
+                <div class="page-actions">
+                    <a th:href="@{/formazione/activities}" class="btn">← Torna alla lista</a>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-body">
+                    <form th:action="@{/formazione/activities/save}" method="post" th:object="${activityDTO}">
+                        <input type="hidden" th:field="*{id}">
+                        
+                        <div class="detail-grid">
+                            <!-- Info Base -->
+                            <div class="detail-section">
+                                <h3>📋 Informazioni Base</h3>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Nome Attività *</label>
+                                    <input type="text" class="form-input" th:field="*{nome}" required>
+                                    <div th:if="${#fields.hasErrors('nome')}" class="text-danger mt-1" 
+                                         th:errors="*{nome}">Errore</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Descrizione</label>
+                                    <textarea class="form-input" th:field="*{descrizione}" rows="4" 
+                                              placeholder="Descrivi l'attività formativa..."></textarea>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Stato *</label>
+                                    <select class="form-input form-select" th:field="*{stato}" required>
+                                        <option value="">Seleziona stato...</option>
+                                        <option value="PIANIFICATA">📅 Pianificata</option>
+                                        <option value="ATTIVA">🟢 Attiva</option>
+                                        <option value="COMPLETATA">✅ Completata</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Date e Luogo -->
+                            <div class="detail-section">
+                                <h3>📍 Date e Luogo</h3>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Data Inizio</label>
+                                    <input type="date" class="form-input" th:field="*{dataInizio}">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Data Fine</label>
+                                    <input type="date" class="form-input" th:field="*{dataFine}">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Luogo</label>
+                                    <input type="text" class="form-input" th:field="*{luogo}" 
+                                           placeholder="Es: Aula A - Milano, Online - Teams">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Max Partecipanti</label>
+                                    <input type="number" class="form-input" th:field="*{maxPartecipanti}" 
+                                           min="1" placeholder="Numero massimo partecipanti">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
+                            <a th:href="@{/formazione/activities}" class="btn">Annulla</a>
+                            <button type="submit" class="btn btn-primary">
+                                <span th:text="${isNew} ? 'Crea Attività' : 'Salva Modifiche'">Salva</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

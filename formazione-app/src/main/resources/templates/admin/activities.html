@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head th:replace="~{fragments/layout :: head('Attività Formative')}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+        
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">📅 Attività Formative</h1>
+                    <p class="page-subtitle">Gestisci corsi e attività di formazione</p>
+                </div>
+                <div class="page-actions">
+                    <a th:href="@{/formazione/activities/new}" class="btn btn-primary">
+                        <span>➕</span> Nuova Attività
+                    </a>
+                </div>
+            </div>
+            
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            
+            <!-- Filters -->
+            <div class="search-bar">
+                <form th:action="@{/formazione/activities}" method="get" class="search-input-wrapper">
+                    <input type="text" name="search" class="form-input" 
+                           placeholder="Cerca attività..." th:value="${search}">
+                </form>
+                <div class="filter-group">
+                    <a th:href="@{/formazione/activities}" class="btn"
+                       th:classappend="${selectedStato == null && search == null} ? 'btn-primary'">Tutte</a>
+                    <a th:href="@{/formazione/activities(stato='ATTIVA')}" class="btn"
+                       th:classappend="${selectedStato == 'ATTIVA'} ? 'btn-success'">🟢 Attive</a>
+                    <a th:href="@{/formazione/activities(stato='PIANIFICATA')}" class="btn"
+                       th:classappend="${selectedStato == 'PIANIFICATA'} ? 'btn-primary'">🔵 Pianificate</a>
+                    <a th:href="@{/formazione/activities(stato='COMPLETATA')}" class="btn"
+                       th:classappend="${selectedStato == 'COMPLETATA'} ? 'badge-secondary'">⚫ Completate</a>
+                </div>
+            </div>
+            
+            <!-- Activities Grid -->
+            <div th:if="${#lists.isEmpty(activities)}" class="card">
+                <div class="card-body">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📅</div>
+                        <h3>Nessuna attività trovata</h3>
+                        <p>Crea una nuova attività formativa</p>
+                        <a th:href="@{/formazione/activities/new}" class="btn btn-primary">Crea Attività</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div th:unless="${#lists.isEmpty(activities)}" class="stats-grid" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));">
+                <div th:each="activity : ${activities}" class="card" style="cursor: pointer;"
+                     th:onclick="'window.location.href=\'/formazione/activities/' + ${activity.id} + '\''">
+                    <div class="card-body">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                            <h4 style="margin: 0;" th:text="${activity.nome}">Nome Attività</h4>
+                            <span class="badge"
+                                  th:classappend="${activity.stato == 'ATTIVA'} ? 'badge-success' : (${activity.stato == 'PIANIFICATA'} ? 'badge-primary' : 'badge-secondary')"
+                                  th:text="${activity.stato}">STATO</span>
+                        </div>
+                        
+                        <p th:if="${activity.descrizione}" class="text-muted" style="font-size: 0.9rem; margin-bottom: 1rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;"
+                           th:text="${activity.descrizione}">Descrizione</p>
+                        
+                        <div style="display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; color: var(--text-muted);">
+                            <span th:if="${activity.dataInizio}">
+                                📆 <span th:text="${#temporals.format(activity.dataInizio, 'dd/MM/yyyy')}">Data</span>
+                                <span th:if="${activity.dataFine}"> - <span th:text="${#temporals.format(activity.dataFine, 'dd/MM/yyyy')}">Fine</span></span>
+                            </span>
+                            <span th:if="${activity.luogo}">📍 <span th:text="${activity.luogo}">Luogo</span></span>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span>👥</span>
+                                <span th:text="${activity.numeroPartecipanti}">0</span>
+                                <span th:if="${activity.maxPartecipanti}" th:text="'/ ' + ${activity.maxPartecipanti}">/ max</span>
+                                <span class="text-muted">partecipanti</span>
+                            </div>
+                            <a th:href="@{/formazione/activities/{id}(id=${activity.id})}" class="btn btn-sm" onclick="event.stopPropagation();">
+                                Dettagli →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

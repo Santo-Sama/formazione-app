@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head th:replace="~{fragments/layout :: head(${isNew} ? 'Nuovo Utente' : 'Modifica Utente')}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+        
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title" th:text="${isNew} ? '➕ Nuovo Utente' : '✏️ Modifica Utente'">Utente</h1>
+                    <p class="page-subtitle" th:text="${isNew} ? 'Compila i campi per creare un nuovo utente' : 'Modifica i dati dell\'utente'">Sottotitolo</p>
+                </div>
+                <div class="page-actions">
+                    <a th:href="@{/admin/users}" class="btn">← Torna alla lista</a>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-body">
+                    <form th:action="@{/admin/users/save}" method="post" th:object="${userDTO}">
+                        <input type="hidden" th:field="*{id}">
+                        
+                        <div class="detail-grid">
+                            <!-- Credenziali -->
+                            <div class="detail-section">
+                                <h3>🔐 Credenziali</h3>
+                                <div class="form-group">
+                                    <label class="form-label">Username *</label>
+                                    <input type="text" class="form-input" th:field="*{username}" 
+                                           th:readonly="${!isNew}" required>
+                                    <div th:if="${#fields.hasErrors('username')}" class="text-danger mt-1" 
+                                         th:errors="*{username}">Errore</div>
+                                </div>
+                                
+                                <div class="form-group" th:if="${isNew}">
+                                    <label class="form-label">Password *</label>
+                                    <input type="password" class="form-input" th:field="*{password}" 
+                                           th:required="${isNew}" minlength="6">
+                                    <div th:if="${#fields.hasErrors('password')}" class="text-danger mt-1" 
+                                         th:errors="*{password}">Errore</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Ruolo *</label>
+                                    <select class="form-input form-select" th:field="*{ruoloId}" required>
+                                        <option value="">Seleziona ruolo...</option>
+                                        <option th:each="role : ${roles}" th:value="${role.id}" th:text="${role.nome}">Ruolo</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-check">
+                                        <input type="checkbox" th:field="*{attivo}">
+                                        <span>Utente Attivo</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Dati Personali -->
+                            <div class="detail-section">
+                                <h3>👤 Dati Personali</h3>
+                                <div class="form-group">
+                                    <label class="form-label">Nome *</label>
+                                    <input type="text" class="form-input" th:field="*{nome}" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Cognome *</label>
+                                    <input type="text" class="form-input" th:field="*{cognome}" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Email *</label>
+                                    <input type="email" class="form-input" th:field="*{email}" required>
+                                    <div th:if="${#fields.hasErrors('email')}" class="text-danger mt-1" 
+                                         th:errors="*{email}">Errore</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Telefono</label>
+                                    <input type="tel" class="form-input" th:field="*{telefono}">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Codice Fiscale</label>
+                                    <input type="text" class="form-input" th:field="*{codiceFiscale}" 
+                                           maxlength="16" style="text-transform: uppercase;">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Dati Lavorativi -->
+                        <div class="detail-section mt-3">
+                            <h3>💼 Dati Lavorativi</h3>
+                            <div class="detail-grid">
+                                <div class="form-group">
+                                    <label class="form-label">Posizione Lavorativa</label>
+                                    <input type="text" class="form-input" th:field="*{posizioneLavorativa}">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Azienda</label>
+                                    <input type="text" class="form-input" th:field="*{azienda}">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Note</label>
+                                <textarea class="form-input" th:field="*{note}" rows="3"></textarea>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
+                            <a th:href="@{/admin/users}" class="btn">Annulla</a>
+                            <button type="submit" class="btn btn-primary">
+                                <span th:text="${isNew} ? 'Crea Utente' : 'Salva Modifiche'">Salva</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

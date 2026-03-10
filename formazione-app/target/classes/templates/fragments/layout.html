@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<!-- Sidebar Fragment -->
+<nav th:fragment="sidebar" class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">🎓</div>
+            <span class="sidebar-logo-text">Formazione</span>
+        </div>
+    </div>
+
+    <div class="sidebar-nav">
+        <!-- Main Navigation -->
+        <div class="nav-section">
+            <div class="nav-section-title">Principale</div>
+            <a th:href="@{/dashboard}" class="nav-item">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a th:href="@{/profile}" class="nav-item">
+                <span class="nav-icon">👤</span>
+                <span>Il Mio Profilo</span>
+            </a>
+            <a th:href="@{/profile/activities}" class="nav-item">
+                <span class="nav-icon">📚</span>
+                <span>Le Mie Attività</span>
+            </a>
+        </div>
+
+        <!-- Admin & Formatore Section -->
+        <div class="nav-section" sec:authorize="hasAnyRole('ADMIN', 'FORMATORE')">
+            <div class="nav-section-title">Gestione</div>
+            <a th:href="@{/formazione/activities}" class="nav-item">
+                <span class="nav-icon">📅</span>
+                <span>Attività Formative</span>
+            </a>
+        </div>
+
+        <!-- Admin Only Section -->
+        <div class="nav-section" sec:authorize="hasRole('ADMIN')">
+            <div class="nav-section-title">Amministrazione</div>
+            <a th:href="@{/admin/users}" class="nav-item">
+                <span class="nav-icon">👥</span>
+                <span>Gestione Utenti</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="sidebar-footer">
+        <div class="user-profile">
+            <div class="user-avatar" th:if="${currentUser != null}" th:text="${currentUser.nome.substring(0,1) + currentUser.cognome.substring(0,1)}">U</div>
+            <div class="user-avatar" th:if="${currentUser == null}">U</div>
+            <div class="user-info">
+                <div class="user-name" th:text="${currentUser != null ? currentUser.nomeCompleto : 'Utente'}">Nome Utente</div>
+                <div class="user-role" th:text="${currentUser != null AND currentUser.ruolo != null ? currentUser.ruolo.nome : 'UTENTE'}">Ruolo</div>
+            </div>
+            <a th:href="@{/logout}" class="btn btn-icon btn-sm" title="Logout" style="margin-left: auto;">
+                🚪
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- Head Fragment with common resources -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' - Gestione Formazione'">Gestione Formazione</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<!-- Alert Messages Fragment -->
+<div th:fragment="alerts">
+    <div th:if="${successMessage}" class="alert alert-success">
+        <span>✓</span>
+        <span th:text="${successMessage}">Successo</span>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger">
+        <span>⚠️</span>
+        <span th:text="${errorMessage}">Errore</span>
+    </div>
+</div>
+
+</html>

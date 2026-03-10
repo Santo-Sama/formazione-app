@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Errore - Gestione Formazione</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card" style="text-align: center;">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">⚠️</div>
+            <h1 style="margin-bottom: 0.5rem;">Si è verificato un errore</h1>
+            <p style="margin-bottom: 2rem; color: var(--text-muted);">
+                <span th:text="${error ?: 'Qualcosa è andato storto. Riprova più tardi.'}">Errore</span>
+            </p>
+            
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <a th:href="@{/dashboard}" class="btn btn-primary">Torna alla Dashboard</a>
+                <a href="javascript:history.back()" class="btn">Torna Indietro</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

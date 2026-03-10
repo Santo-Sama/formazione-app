@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head th:replace="~{fragments/layout :: head('Il Mio Profilo')}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+        
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">👤 Il Mio Profilo</h1>
+                    <p class="page-subtitle">Visualizza e gestisci le tue informazioni personali</p>
+                </div>
+                <div class="page-actions">
+                    <a th:href="@{/profile/edit}" class="btn btn-primary">✏️ Modifica Profilo</a>
+                </div>
+            </div>
+            
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            
+            <!-- Profile Card -->
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="detail-header">
+                        <div class="detail-avatar" th:text="${user.nome.substring(0,1) + user.cognome.substring(0,1)}">AB</div>
+                        <div class="detail-info">
+                            <h2 th:text="${user.nomeCompleto}">Nome Cognome</h2>
+                            <p th:text="'@' + ${user.username}">@username</p>
+                            <div class="detail-meta">
+                                <span class="badge" 
+                                      th:classappend="${user.ruolo.nome == 'ADMIN'} ? 'badge-danger' : (${user.ruolo.nome == 'FORMATORE'} ? 'badge-purple' : 'badge-secondary')"
+                                      th:text="${user.ruolo.nome}">RUOLO</span>
+                                <span class="detail-meta-item" th:if="${user.posizioneLavorativa}">
+                                    💼 <span th:text="${user.posizioneLavorativa}">Posizione</span>
+                                </span>
+                                <span class="detail-meta-item" th:if="${user.azienda}">
+                                    🏢 <span th:text="${user.azienda}">Azienda</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="detail-grid">
+                <!-- Personal Info -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📋 Informazioni Personali</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label">Email</div>
+                                <div class="info-value" th:text="${user.email}">email@example.com</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Telefono</div>
+                                <div class="info-value" th:text="${user.telefono ?: 'Non specificato'}">+39...</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Codice Fiscale</div>
+                                <div class="info-value" th:text="${user.codiceFiscale ?: 'Non specificato'}">CF</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Membro dal</div>
+                                <div class="info-value" th:text="${user.dataRegistrazione != null ? #temporals.format(user.dataRegistrazione, 'dd MMMM yyyy') : 'N/A'}">Data</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- My Activities -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📚 Le Mie Attività</h3>
+                        <span class="badge badge-primary" th:text="${#lists.size(userActivities)}">0</span>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${#lists.isEmpty(userActivities)}" class="empty-state" style="padding: 2rem;">
+                            <div class="empty-state-icon">📭</div>
+                            <p class="text-muted">Non sei iscritto a nessuna attività</p>
+                        </div>
+                        <div th:unless="${#lists.isEmpty(userActivities)}" class="activity-list">
+                            <div th:each="activity : ${userActivities}" class="activity-item">
+                                <div class="activity-dot"
+                                     th:classappend="${activity.stato == 'ATTIVA'} ? 'active' : (${activity.stato == 'PIANIFICATA'} ? 'planned' : 'completed')"></div>
+                                <div class="activity-content">
+                                    <div class="activity-name" th:text="${activity.nome}">Nome</div>
+                                    <div class="activity-date">
+                                        <span th:if="${activity.dataInizio}" th:text="${#temporals.format(activity.dataInizio, 'dd/MM/yyyy')}">Data</span>
+                                        <span th:if="${activity.luogo}"> • <span th:text="${activity.luogo}">Luogo</span></span>
+                                    </div>
+                                </div>
+                                <span class="badge"
+                                      th:classappend="${activity.stato == 'ATTIVA'} ? 'badge-success' : (${activity.stato == 'PIANIFICATA'} ? 'badge-primary' : 'badge-secondary')"
+                                      th:text="${activity.stato}">STATO</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <a th:href="@{/profile/activities}" class="btn btn-sm">Vedi tutte le attività →</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

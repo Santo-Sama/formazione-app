@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head th:replace="~{fragments/layout :: head('Dettaglio Utente')}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+        
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <a th:href="@{/admin/users}" class="btn btn-sm mb-2">← Torna alla lista</a>
+                    <h1 class="page-title">Dettaglio Utente</h1>
+                </div>
+                <div class="page-actions">
+                    <a th:href="@{/admin/users/{id}/edit(id=${user.id})}" class="btn btn-primary">
+                        ✏️ Modifica
+                    </a>
+                </div>
+            </div>
+            
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            
+            <!-- User Header Card -->
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="detail-header">
+                        <div class="detail-avatar" th:text="${user.nome.substring(0,1) + user.cognome.substring(0,1)}">AB</div>
+                        <div class="detail-info">
+                            <h2 th:text="${user.nomeCompleto}">Nome Cognome</h2>
+                            <p th:text="'@' + ${user.username}">@username</p>
+                            <div class="detail-meta">
+                                <span class="badge" 
+                                      th:classappend="${user.ruolo.nome == 'ADMIN'} ? 'badge-danger' : (${user.ruolo.nome == 'FORMATORE'} ? 'badge-purple' : 'badge-secondary')"
+                                      th:text="${user.ruolo.nome}">RUOLO</span>
+                                <span class="badge" th:classappend="${user.attivo} ? 'badge-success' : 'badge-danger'"
+                                      th:text="${user.attivo} ? 'Attivo' : 'Inattivo'">Stato</span>
+                                <span class="detail-meta-item" th:if="${user.posizioneLavorativa}">
+                                    💼 <span th:text="${user.posizioneLavorativa}">Posizione</span>
+                                </span>
+                                <span class="detail-meta-item" th:if="${user.azienda}">
+                                    🏢 <span th:text="${user.azienda}">Azienda</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="detail-grid">
+                <!-- Info Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📋 Informazioni</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label">Email</div>
+                                <div class="info-value" th:text="${user.email}">email@example.com</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Telefono</div>
+                                <div class="info-value" th:text="${user.telefono ?: 'Non specificato'}">+39...</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Codice Fiscale</div>
+                                <div class="info-value" th:text="${user.codiceFiscale ?: 'Non specificato'}">CF</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Data Registrazione</div>
+                                <div class="info-value" th:text="${user.dataRegistrazione != null ? #temporals.format(user.dataRegistrazione, 'dd/MM/yyyy HH:mm') : 'N/A'}">Data</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Ultimo Accesso</div>
+                                <div class="info-value" th:text="${user.ultimoAccesso != null ? #temporals.format(user.ultimoAccesso, 'dd/MM/yyyy HH:mm') : 'Mai'}">Data</div>
+                            </div>
+                        </div>
+                        
+                        <div th:if="${user.note}" class="mt-3">
+                            <div class="info-label">Note</div>
+                            <p th:text="${user.note}" style="margin-top: 0.5rem;">Note utente</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Activities Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📚 Attività Assegnate</h3>
+                        <span class="badge badge-primary" th:text="${#lists.size(userActivities)}">0</span>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${#lists.isEmpty(userActivities)}" class="empty-state" style="padding: 2rem;">
+                            <p class="text-muted">Nessuna attività assegnata</p>
+                        </div>
+                        <div th:unless="${#lists.isEmpty(userActivities)}" class="activity-list">
+                            <div th:each="activity : ${userActivities}" class="activity-item">
+                                <div class="activity-dot"
+                                     th:classappend="${activity.stato == 'ATTIVA'} ? 'active' : (${activity.stato == 'PIANIFICATA'} ? 'planned' : 'completed')"></div>
+                                <div class="activity-content">
+                                    <div class="activity-name" th:text="${activity.nome}">Nome</div>
+                                    <div class="activity-date" th:text="${activity.dataInizio != null ? #temporals.format(activity.dataInizio, 'dd/MM/yyyy') : 'N/A'}">Data</div>
+                                </div>
+                                <form th:action="@{/admin/users/{userId}/activities/{activityId}/remove(userId=${user.id}, activityId=${activity.id})}" method="post">
+                                    <button type="submit" class="btn btn-sm" title="Rimuovi">❌</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Add Activity -->
+                    <div class="card-footer" th:if="${!#lists.isEmpty(availableActivities)}">
+                        <form th:action="@{/admin/users/{userId}/activities/{activityId}/assign}" method="post" 
+                              style="display: flex; gap: 0.5rem;">
+                            <input type="hidden" name="userId" th:value="${user.id}">
+                            <select class="form-input form-select" name="activityId" id="activitySelect" style="flex: 1;" required>
+                                <option value="">Seleziona attività...</option>
+                                <option th:each="activity : ${availableActivities}" 
+                                        th:value="${activity.id}" 
+                                        th:text="${activity.nome}">Attività</option>
+                            </select>
+                            <button type="submit" class="btn btn-success" 
+                                    th:formaction="@{/admin/users/{userId}/activities/__${availableActivities[0].id}__/assign(userId=${user.id})}"
+                                    onclick="this.formAction = this.formAction.replace(/__\d+__/, document.getElementById('activitySelect').value);">
+                                ➕ Assegna
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Danger Zone -->
+            <div class="card mt-3" style="border-color: rgba(239, 68, 68, 0.3);">
+                <div class="card-header" style="border-color: rgba(239, 68, 68, 0.3);">
+                    <h3 class="card-title text-danger">⚠️ Zona Pericolosa</h3>
+                </div>
+                <div class="card-body" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <p style="margin: 0; color: var(--text-primary);">Elimina questo utente</p>
+                        <p class="text-muted" style="font-size: 0.85rem; margin: 0;">Questa azione è irreversibile</p>
+                    </div>
+                    <form th:action="@{/admin/users/{id}/delete(id=${user.id})}" method="post"
+                          onsubmit="return confirm('Sei sicuro di voler eliminare questo utente?');">
+                        <button type="submit" class="btn btn-danger">🗑️ Elimina Utente</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

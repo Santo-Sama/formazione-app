@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head th:replace="~{fragments/layout :: head('Le Mie Attività')}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+        
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">📚 Le Mie Attività</h1>
+                    <p class="page-subtitle">Tutte le attività formative a cui sei iscritto</p>
+                </div>
+            </div>
+            
+            <div th:if="${#lists.isEmpty(activities)}" class="card">
+                <div class="card-body">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <h3>Nessuna attività</h3>
+                        <p>Non sei ancora iscritto a nessuna attività formativa</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div th:unless="${#lists.isEmpty(activities)}" class="stats-grid" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));">
+                <div th:each="activity : ${activities}" class="card">
+                    <div class="card-body">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                            <h4 style="margin: 0;" th:text="${activity.nome}">Nome Attività</h4>
+                            <span class="badge"
+                                  th:classappend="${activity.stato == 'ATTIVA'} ? 'badge-success' : (${activity.stato == 'PIANIFICATA'} ? 'badge-primary' : 'badge-secondary')"
+                                  th:text="${activity.stato}">STATO</span>
+                        </div>
+                        
+                        <p th:if="${activity.descrizione}" class="text-muted" 
+                           style="font-size: 0.9rem; margin-bottom: 1rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;"
+                           th:text="${activity.descrizione}">Descrizione</p>
+                        
+                        <div style="display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; color: var(--text-muted);">
+                            <span th:if="${activity.dataInizio}">
+                                📆 <span th:text="${#temporals.format(activity.dataInizio, 'dd/MM/yyyy')}">Data</span>
+                                <span th:if="${activity.dataFine}"> - <span th:text="${#temporals.format(activity.dataFine, 'dd/MM/yyyy')}">Fine</span></span>
+                            </span>
+                            <span th:if="${activity.luogo}">📍 <span th:text="${activity.luogo}">Luogo</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
